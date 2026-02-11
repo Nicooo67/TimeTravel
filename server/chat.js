@@ -91,6 +91,37 @@ async function callMistral(systemPrompt, history, message) {
   return payload?.choices?.[0]?.message?.content
 }
 
+function getLocalAssistantResponse(message, selectedDestination = '') {
+  const text = message.toLowerCase()
+  const selected = selectedDestination.toLowerCase()
+
+  if (text.includes('prix') || text.includes('tarif') || text.includes('cout')) {
+    return 'Nos tarifs debutent a 3 900 EUR pour Paris 1889, 4 400 EUR pour Florence 1504 et 5 600 EUR pour le Cretace. Je peux vous recommander l option la plus adaptee a votre budget et vos centres d interet.'
+  }
+
+  if (text.includes('conseil') || text.includes('recommande') || text.includes('choisir')) {
+    return 'Si vous aimez l art et l histoire, Florence 1504 est ideale. Pour une ambiance elegante et urbaine, Paris 1889 est un excellent choix. Pour une experience aventure nature, le Cretace est la destination la plus immersive.'
+  }
+
+  if (text.includes('faq') || text.includes('securite') || text.includes('risque')) {
+    return 'Toutes nos expeditions sont encadrees par des guides certifies avec protocole de securite temporelle. Avant depart, vous recevez un briefing complet et un kit de protection adapte a l epoque choisie.'
+  }
+
+  if (text.includes('paris') || selected.includes('paris')) {
+    return 'Paris 1889 vous plonge au coeur de l Exposition Universelle, avec la Tour Eiffel toute nouvelle et une atmosphere Belle Epoque exceptionnelle.'
+  }
+
+  if (text.includes('florence') || selected.includes('florence')) {
+    return 'Florence 1504 est parfaite pour les passionnes d art et d architecture, avec des parcours autour des maitres de la Renaissance.'
+  }
+
+  if (text.includes('cretace') || text.includes('dino') || selected.includes('cretace')) {
+    return 'Le Cretace propose une experience aventure premium en milieu prehistorique, avec observation encadree de la faune et protocoles de securite renforces.'
+  }
+
+  return 'Je peux vous aider a choisir entre Paris 1889, Florence 1504 et le Cretace, comparer les tarifs, et preparer votre reservation. Dites-moi votre style de voyage ideal.'
+}
+
 app.get('/api/health', (_request, response) => {
   response.json({ ok: true })
 })
@@ -108,6 +139,14 @@ app.post('/api/chat', async (request, response) => {
 
   try {
     const provider = process.env.LLM_PROVIDER || 'groq'
+    const hasGroq = Boolean(process.env.GROQ_API_KEY)
+    const hasMistral = Boolean(process.env.MISTRAL_API_KEY)
+
+    if ((provider === 'groq' && !hasGroq) || (provider === 'mistral' && !hasMistral)) {
+      response.json({ answer: getLocalAssistantResponse(message, selectedDestination) })
+      return
+    }
+
     const answer =
       provider === 'mistral'
         ? await callMistral(systemPrompt, safeHistory, message)
@@ -121,8 +160,7 @@ app.post('/api/chat', async (request, response) => {
   } catch (error) {
     response.status(500).json({
       error: 'Erreur service IA',
-      answer:
-        'Le service IA est momentanement indisponible. Je peux deja vous recommander Paris 1889 pour une immersion elegante, Florence 1504 pour l art, ou le Cretace pour l aventure.',
+      answer: getLocalAssistantResponse(message, selectedDestination),
       details: error.message,
     })
   }
