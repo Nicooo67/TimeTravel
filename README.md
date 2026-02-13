@@ -2,6 +2,13 @@
 
 Webapp moderne pour une agence de voyage temporel fictive, avec interface immersive, destinations interactives et assistant conversationnel IA.
 
+## Liens du projet
+
+- Frontend (production): `A_COMPLETER_URL_VERCEL`
+- API (Render): `https://timetravel-ilkw.onrender.com`
+- API healthcheck: `https://timetravel-ilkw.onrender.com/api/health`
+- Repository GitHub: `https://github.com/Nicooo67/TimeTravel.git`
+
 ## Membres de l equipe
 
 - Nom Prenom 1
@@ -15,6 +22,13 @@ Webapp moderne pour une agence de voyage temporel fictive, avec interface immers
 - Backend API chat: Node.js + Express
 - IA conversationnelle: Groq (par defaut) ou Mistral (option)
 - Deploiement recommande: Vercel (frontend) + Render/Railway (API)
+
+## Architecture
+
+- Interface client React (single-page) avec sections: Hero -> Destinations -> Chat -> Reservation
+- API Express dediee au chatbot (`/api/chat`, `/api/health`)
+- Orchestrateur IA cote serveur avec prompt systeme metier
+- Fallback local intelligent si aucune cle IA n est configuree
 
 ## Features implementees
 
@@ -34,6 +48,7 @@ Webapp moderne pour une agence de voyage temporel fictive, avec interface immers
 - Generation/assistance code: Cursor
 - Agent conversationnel: API LLM (Groq ou Mistral)
 - Visuels destinations: placeholders Unsplash (a remplacer par les assets du Projet 1)
+- Prompt engineering: consignes de ton, coherence historique et recommandations personnalisees
 
 ## Installation locale
 
@@ -72,6 +87,15 @@ npm run dev:server
 
 Frontend: `http://localhost:5173`  
 API: `http://localhost:8787/api/health`
+
+### Scripts npm
+
+```bash
+npm run dev         # frontend Vite
+npm run dev:server  # backend chatbot Express
+npm run build       # build production frontend
+npm run lint        # verification ESLint
+```
 
 ## Configuration production
 
